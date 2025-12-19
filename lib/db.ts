@@ -20,11 +20,9 @@ export const db =
         authToken: process.env.DATABASE_AUTH_TOKEN,
       });
 
-      const adapter = new PrismaLibSql(libsql);
+      const adapter = new PrismaLibSql({ url: databaseUrl, authToken: process.env.DATABASE_AUTH_TOKEN });
       return new PrismaClient({ adapter });
     }
-
-    // Use default SQLite for local development
     return new PrismaClient();
   })();
 
