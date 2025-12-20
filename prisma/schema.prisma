@@ -10,11 +10,87 @@ datasource db {
   provider = "sqlite"
 }
 
-// Example model - customize as needed
+// User model
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Patient model for therapy sessions
+model Patient {
+  id           String        @id @default(cuid())
+  name         String
+  email        String?
+  phone        String?
+  dateOfBirth  DateTime?
+  notes        String?
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+// Appointment model for scheduling
+model Appointment {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  type        AppointmentType  @default(SESSION)
+  status      AppointmentStatus @default(SCHEDULED)
+  patient     Patient?         @relation(fields: [patientId], references: [id])
+  patientId   String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+enum AppointmentType {
+  SESSION
+  CLASS
+  EVENT
+  CONSULTATION
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// Learning resources model
+model LearningResource {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  content     String?
+  fileUrl     String?
+  fileType    String?
+  category    String?
+  tags        String?
+  notes       Note[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Notes model for learning resources
+model Note {
+  id                 String            @id @default(cuid())
+  content            String
+  learningResource   LearningResource? @relation(fields: [learningResourceId], references: [id])
+  learningResourceId String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+// Daily welcome messages
+model WelcomeMessage {
+  id        String   @id @default(cuid())
+  message   String
+  date      DateTime @unique
+  createdAt DateTime @default(now())
 }

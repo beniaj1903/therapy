@@ -1,14 +1,92 @@
-export default function Home() {
+import Link from "next/link";
+import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
+import { StatsCard } from "@/components/dashboard/stats-card";
+
+async function getDashboardStats() {
+  try {
+    const res = await fetch("http://localhost:3000/api/dashboard/stats", {
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("Failed to fetch stats");
+    return await res.json();
+  } catch (error) {
+    console.error("Error fetching dashboard stats:", error);
+    return {
+      totalPatients: 0,
+      todayAppointments: 0,
+      upcomingAppointments: 0,
+      totalResources: 0,
+    };
+  }
+}
+
+export default async function Home() {
+  const stats = await getDashboardStats();
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
-      <div className="z-10 max-w-5xl w-full items-center justify-between font-mono text-sm">
-        <h1 className="text-4xl font-bold text-center mb-8">
-          Bienvenido a Therapy App
-        </h1>
-        <p className="text-center text-muted-foreground">
-          Aplicación de gestión terapéutica
-        </p>
+    <div className="space-y-8">
+      <WelcomeBanner />
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <StatsCard
+          title="Pacientes Totales"
+          value={stats.totalPatients}
+          description="Pacientes registrados en el sistema"
+        />
+        <StatsCard
+          title="Citas Hoy"
+          value={stats.todayAppointments}
+          description="Sesiones programadas para hoy"
+        />
+        <StatsCard
+          title="Próximas Citas"
+          value={stats.upcomingAppointments}
+          description="Citas confirmadas pendientes"
+        />
+        <StatsCard
+          title="Recursos de Aprendizaje"
+          value={stats.totalResources}
+          description="Materiales y documentos disponibles"
+        />
       </div>
-    </main>
+
+      <div className="grid gap-6 md:grid-cols-3">
+        <Link
+          href="/agendamiento"
+          className="group rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md hover:border-primary"
+        >
+          <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+            📅 Agendamiento
+          </h2>
+          <p className="text-muted-foreground">
+            Gestiona citas, sesiones, clases y eventos con tus pacientes.
+          </p>
+        </Link>
+
+        <Link
+          href="/aprendizaje"
+          className="group rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md hover:border-primary"
+        >
+          <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+            📚 Aprendizaje
+          </h2>
+          <p className="text-muted-foreground">
+            Accede a recursos, toma notas y mejora tu práctica profesional.
+          </p>
+        </Link>
+
+        <Link
+          href="/pacientes"
+          className="group rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md hover:border-primary"
+        >
+          <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+            👥 Pacientes
+          </h2>
+          <p className="text-muted-foreground">
+            Administra la información y el historial de tus pacientes.
+          </p>
+        </Link>
+      </div>
+    </div>
   );
 }
