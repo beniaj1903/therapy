@@ -1,14 +1,50 @@
 import Link from "next/link";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { StatsCard } from "@/components/dashboard/stats-card";
+import { db } from "@/lib/db";
 
 async function getDashboardStats() {
   try {
-    const res = await fetch("http://localhost:3000/api/dashboard/stats", {
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error("Failed to fetch stats");
-    return await res.json();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const [
+      totalPatients,
+      todayAppointments,
+      upcomingAppointments,
+      totalResources,
+    ] = await Promise.all([
+      db.patient.count(),
+      db.appointment.count({
+        where: {
+          startTime: {
+            gte: today,
+            lt: tomorrow,
+          },
+        },
+      }),
+      db.appointment.count({
+        where: {
+          startTime: {
+            gte: today,
+          },
+          status: {
+            in: ["SCHEDULED", "CONFIRMED"],
+          },
+        },
+      }),
+      db.learningResource.count(),
+    ]);
+
+    return {
+      totalPatients,
+      todayAppointments,
+      upcomingAppointments,
+      totalResources,
+    };
   } catch (error) {
     console.error("Error fetching dashboard stats:", error);
     return {
