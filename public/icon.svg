@@ -1,0 +1,57 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Crystal shape with multiple facets -->
+  <g>
+    <!-- Main crystal body - rose quartz pink gradient -->
+    <defs>
+      <linearGradient id="quartz-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#F1B4B5;stop-opacity:1" />
+        <stop offset="50%" style="stop-color:#E8B4B8;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#C89FA3;stop-opacity:1" />
+      </linearGradient>
+
+      <!-- Highlight gradient for shine -->
+      <radialGradient id="shine-gradient" cx="30%" cy="30%">
+        <stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:0.4" />
+        <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Main crystal hexagon shape -->
+    <path d="M256 80 L380 160 L380 320 L256 400 L132 320 L132 160 Z"
+          fill="url(#quartz-gradient)"
+          stroke="#E8B4B8"
+          stroke-width="8"/>
+
+    <!-- Inner facets for depth -->
+    <path d="M256 80 L256 240 L380 160 Z"
+          fill="#F1B4B5"
+          opacity="0.6"/>
+    <path d="M256 80 L256 240 L132 160 Z"
+          fill="#E8B4B8"
+          opacity="0.5"/>
+    <path d="M256 240 L380 320 L380 160 Z"
+          fill="#E8B4B8"
+          opacity="0.4"/>
+    <path d="M256 240 L132 320 L132 160 Z"
+          fill="#C89FA3"
+          opacity="0.5"/>
+    <path d="M256 240 L256 400 L380 320 Z"
+          fill="#C89FA3"
+          opacity="0.6"/>
+    <path d="M256 240 L256 400 L132 320 Z"
+          fill="#B88E92"
+          opacity="0.5"/>
+
+    <!-- Highlight shine -->
+    <ellipse cx="200" cy="160" rx="80" ry="60"
+             fill="url(#shine-gradient)"/>
+
+    <!-- Border outline -->
+    <path d="M256 80 L380 160 L380 320 L256 400 L132 320 L132 160 Z"
+          fill="none"
+          stroke="#E8B4B8"
+          stroke-width="12"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -5,6 +5,20 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Therapy App",
   description: "A therapy management application",
+  icons: {
+    icon: [
+      {
+        url: '/icon.svg',
+        type: 'image/svg+xml',
+      },
+    ],
+    apple: [
+      {
+        url: '/icon.svg',
+        type: 'image/svg+xml',
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
