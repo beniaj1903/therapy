@@ -3,17 +3,27 @@ import { db } from "@/lib/db";
 
 export async function GET() {
   try {
+    console.log("[GET /api/patients] Fetching patients...");
     const patients = await db.patient.findMany({
       orderBy: {
         name: "asc",
       },
     });
 
+    console.log(`[GET /api/patients] Successfully fetched ${patients.length} patients`);
     return NextResponse.json(patients);
   } catch (error) {
     console.error("Error fetching patients:", error);
+    console.error("Error details:", {
+      name: error instanceof Error ? error.name : "Unknown",
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     return NextResponse.json(
-      { error: "Failed to fetch patients" },
+      {
+        error: "Failed to fetch patients",
+        details: error instanceof Error ? error.message : String(error)
+      },
       { status: 500 }
     );
   }
@@ -21,6 +31,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    console.log("[POST /api/patients] Creating patient...");
     const body = await request.json();
     const { name, email, phone, dateOfBirth, notes } = body;
 
@@ -41,11 +52,20 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    console.log(`[POST /api/patients] Successfully created patient: ${patient.id}`);
     return NextResponse.json(patient, { status: 201 });
   } catch (error) {
     console.error("Error creating patient:", error);
+    console.error("Error details:", {
+      name: error instanceof Error ? error.name : "Unknown",
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     return NextResponse.json(
-      { error: "Failed to create patient" },
+      {
+        error: "Failed to create patient",
+        details: error instanceof Error ? error.message : String(error)
+      },
       { status: 500 }
     );
   }
