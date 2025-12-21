@@ -14,11 +14,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="antialiased min-h-screen bg-background">
-        <Navigation />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {children}
-        </main>
+      <body className="antialiased min-h-screen bg-background relative">
+        {/* Imagen de fondo fija */}
+        <div
+          className="fixed inset-0 bg-contain bg-center opacity-40 pointer-events-none z-0"
+          style={{ backgroundImage: 'url(/background.png)' }}
+        />
+
+        {/* Contenido de la aplicación */}
+        <div className="relative z-10">
+          <Navigation />
+          <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+            {children}
+          </main>
+        </div>
       </body>
     </html>
   );

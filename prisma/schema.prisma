@@ -64,7 +64,7 @@ enum AppointmentStatus {
 
 // Learning resources model
 model LearningResource {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   title       String
   description String?
   content     String?
@@ -73,8 +73,9 @@ model LearningResource {
   category    String?
   tags        String?
   notes       Note[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  chatThreads ChatThread[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
 // Notes model for learning resources
@@ -93,4 +94,26 @@ model WelcomeMessage {
   message   String
   date      DateTime @unique
   createdAt DateTime @default(now())
+}
+
+// ChatThread model for OpenAI conversations
+model ChatThread {
+  id                 String            @id @default(cuid())
+  threadId           String            @unique // OpenAI thread ID
+  title              String?
+  learningResource   LearningResource? @relation(fields: [learningResourceId], references: [id])
+  learningResourceId String?
+  messages           ChatMessage[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+// ChatMessage model for storing chat history
+model ChatMessage {
+  id           String     @id @default(cuid())
+  role         String // "user" or "assistant"
+  content      String
+  chatThread   ChatThread @relation(fields: [chatThreadId], references: [id], onDelete: Cascade)
+  chatThreadId String
+  createdAt    DateTime   @default(now())
 }
