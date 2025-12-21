@@ -3,7 +3,7 @@ import { Navigation } from "@/components/navigation";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Therapy App",
+  title: "Nena's Therapy",
   description: "A therapy management application",
   icons: {
     icon: [

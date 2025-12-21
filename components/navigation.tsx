@@ -52,7 +52,7 @@ export function Navigation() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-lg sm:text-xl font-bold text-primary">Therapy</span>
+              <span className="text-lg sm:text-xl font-bold text-primary-foreground">Nena's Therapy</span>
             </Link>
           </div>
           <div className="flex items-center gap-1 sm:gap-4">

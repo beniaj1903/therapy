@@ -3,6 +3,10 @@ import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { db } from "@/lib/db";
 
+// Force dynamic rendering - disable all caching
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 async function getDashboardStats() {
   try {
     const today = new Date();
