@@ -7,9 +7,3 @@
 
 [build.environment]
   NODE_VERSION = "20.19.0"
-
-# Redirect all requests to Next.js
-[[redirects]]
-  from = "/*"
-  to = "/.netlify/functions/next"
-  status = 200

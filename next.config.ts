@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Required for Netlify deployment
+  output: 'standalone',
+
   webpack: (config, { isServer }) => {
     // Exclude README.md and other documentation files from being processed
     config.module.rules.push({
