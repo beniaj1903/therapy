@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { LearningResourceForm } from "@/components/forms/learning-resource-form";
-import { ChatBox } from "@/components/chat/chat-box";
 
 type Note = {
   id: string;
@@ -36,8 +35,6 @@ export default function AprendizajePage() {
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<LearningResource | undefined>();
-  const [activeTab, setActiveTab] = useState<"notes" | "chat">("notes");
-  const [isChatOpen, setIsChatOpen] = useState(false);
 
   useEffect(() => {
     fetchResources();
@@ -103,6 +100,24 @@ export default function AprendizajePage() {
 
   const handleFormSuccess = () => {
     fetchResources();
+  };
+
+  const openChatGPT = (resource?: LearningResource) => {
+    let prompt = "Hola, soy terapeuta y necesito ayuda con temas de psicología y terapia.";
+
+    if (resource) {
+      prompt = `Hola, estoy estudiando sobre "${resource.title}".`;
+      if (resource.description) {
+        prompt += ` ${resource.description}`;
+      }
+      if (resource.content) {
+        prompt += `\n\nContenido:\n${resource.content}`;
+      }
+      prompt += "\n\n¿Puedes ayudarme a profundizar en este tema?";
+    }
+
+    // Abrir ChatGPT en nueva pestaña
+    window.open('https://chat.openai.com/', '_blank');
   };
 
   const getCategoryColor = (category?: string) => {
@@ -303,56 +318,51 @@ export default function AprendizajePage() {
             )}
 
             <div className="border-t border-border pt-4">
-              <div className="flex gap-2 mb-4 flex-wrap">
-                <button
-                  onClick={() => setActiveTab("notes")}
-                  className={`flex-1 min-w-[120px] px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors ${
-                    activeTab === "notes"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
                   Notas ({selectedResource.notes.length})
-                </button>
-                <button
-                  onClick={() => setActiveTab("chat")}
-                  className={`flex-1 min-w-[120px] px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors ${
-                    activeTab === "chat"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
-                  Chat con IA
-                </button>
+                </h3>
+                {selectedResource.notes.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">
+                    No hay notas para este recurso
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {selectedResource.notes.map((note) => (
+                      <div
+                        key={note.id}
+                        className="bg-muted p-3 rounded-lg text-sm"
+                      >
+                        <p>{note.content}</p>
+                        <span className="text-xs text-muted-foreground mt-2 block">
+                          {new Date(note.createdAt).toLocaleString("es-ES")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {activeTab === "notes" ? (
-                <>
-                  {selectedResource.notes.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">
-                      No hay notas para este recurso
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {selectedResource.notes.map((note) => (
-                        <div
-                          key={note.id}
-                          className="bg-muted p-3 rounded-lg text-sm"
-                        >
-                          <p>{note.content}</p>
-                          <span className="text-xs text-muted-foreground mt-2 block">
-                            {new Date(note.createdAt).toLocaleString("es-ES")}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="h-[400px] sm:h-[500px]">
-                  <ChatBox learningResourceId={selectedResource.id} />
-                </div>
-              )}
+              <div className="mt-6 pt-4 border-t border-border">
+                <button
+                  onClick={() => openChatGPT(selectedResource)}
+                  className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-lg font-medium hover:shadow-lg transition-all hover:scale-[1.02]"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                  <span>Consultar con ChatGPT</span>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </button>
+                <p className="text-xs text-muted-foreground text-center mt-2">
+                  Se abrirá ChatGPT en una nueva pestaña con el contexto de este recurso
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -365,53 +375,17 @@ export default function AprendizajePage() {
         resource={editingResource}
       />
 
-      {/* Botón flotante para abrir el chat general */}
+      {/* Botón flotante para abrir ChatGPT */}
       <button
-        onClick={() => setIsChatOpen(true)}
-        className="fixed bottom-6 right-6 bg-primary text-primary-foreground p-4 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-40"
-        aria-label="Abrir chat con IA"
+        onClick={() => openChatGPT()}
+        className="fixed bottom-6 right-6 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground px-6 py-4 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-40 flex items-center gap-2"
+        aria-label="Consultar con ChatGPT"
       >
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
+        <span className="hidden sm:inline font-medium">ChatGPT</span>
       </button>
-
-      {/* Panel lateral del chat general */}
-      {isChatOpen && (
-        <div className="fixed inset-0 z-50">
-          {/* Overlay */}
-          <div
-            className="absolute inset-0 bg-black/30"
-            onClick={() => setIsChatOpen(false)}
-          />
-
-          {/* Panel lateral */}
-          <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[500px] bg-background shadow-2xl flex flex-col">
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-border bg-card-custom">
-              <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-                <h2 className="text-lg font-semibold">Asistente de Aprendizaje</h2>
-              </div>
-              <button
-                onClick={() => setIsChatOpen(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Chat container */}
-            <div className="flex-1 overflow-hidden">
-              <ChatBox />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
