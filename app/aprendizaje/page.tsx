@@ -102,18 +102,61 @@ export default function AprendizajePage() {
     fetchResources();
   };
 
-  const openChatGPT = (resource?: LearningResource) => {
+  const openChatGPT = async (resource?: LearningResource) => {
     let prompt = "Hola, soy terapeuta y necesito ayuda con temas de psicología y terapia.";
 
     if (resource) {
-      prompt = `Hola, estoy estudiando sobre "${resource.title}".`;
+      prompt = `📚 Recurso de Estudio: "${resource.title}"`;
+
+      if (resource.category) {
+        prompt += `\n📁 Categoría: ${resource.category}`;
+      }
+
       if (resource.description) {
-        prompt += ` ${resource.description}`;
+        prompt += `\n\n📝 Descripción:\n${resource.description}`;
       }
+
       if (resource.content) {
-        prompt += `\n\nContenido:\n${resource.content}`;
+        prompt += `\n\n💡 Contenido:\n${resource.content}`;
       }
-      prompt += "\n\n¿Puedes ayudarme a profundizar en este tema?";
+
+      if (resource.tags) {
+        prompt += `\n\n🏷️ Tags: ${resource.tags}`;
+      }
+
+      prompt += "\n\n❓ Pregunta:\nComo terapeuta, me gustaría profundizar en este tema. ¿Puedes ayudarme con explicaciones, ejemplos prácticos y cómo aplicar esto en mi práctica clínica?";
+    }
+
+    try {
+      // Copiar al clipboard
+      await navigator.clipboard.writeText(prompt);
+
+      // Mostrar notificación temporal
+      const notification = document.createElement('div');
+      notification.textContent = '✓ Contexto copiado al portapapeles';
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(to right, rgb(232, 180, 184), rgba(232, 180, 184, 0.8));
+        color: rgb(107, 76, 76);
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 500;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        z-index: 9999;
+        animation: slideIn 0.3s ease-out;
+      `;
+
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+
+    } catch (error) {
+      console.error('Error al copiar al portapapeles:', error);
     }
 
     // Abrir ChatGPT en nueva pestaña
@@ -352,15 +395,15 @@ export default function AprendizajePage() {
                   className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-lg font-medium hover:shadow-lg transition-all hover:scale-[1.02]"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
                   </svg>
-                  <span>Consultar con ChatGPT</span>
+                  <span>Copiar y Abrir en ChatGPT</span>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
                 </button>
                 <p className="text-xs text-muted-foreground text-center mt-2">
-                  Se abrirá ChatGPT en una nueva pestaña con el contexto de este recurso
+                  📋 El contexto se copiará automáticamente • Pégalo en ChatGPT (Cmd+V / Ctrl+V)
                 </p>
               </div>
             </div>
